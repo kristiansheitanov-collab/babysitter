@@ -7,31 +7,31 @@
 
 ```mermaid
 graph TD
-    A[Слой за представяне: views/header.php, footer.php, HTML/CSS, JS Fetch API] --> B[Бизнес логика: register.php, login.php, parent_dashboard.php, sitter_dashboard.php, calendar.php, api_activity.php]
-    B --> C[Достъп до данни и сигурност: src/Database.php, src/Security.php]
-    C --> D[(База данни: MySQL / MariaDB - babysitter_db)]
+    A["Слой за представяне: views, HTML/CSS, JS Fetch API"] --> B["Бизнес логика: PHP контролери"]
+    B --> C["Достъп до данни и сигурност: Database.php, Security.php"]
+    C --> D[("База данни: MySQL / MariaDB - babysitter_db")]
 ```
 
 ### 2. ER диаграма на базата данни (`babysitter_db`)
 
 ```mermaid
 erDiagram
-    USERS ||--o{ CHILDREN : "отглежда (parent_id)"
-    USERS ||--o{ PARENT_BABYSITTER : "кани (parent_id)"
-    USERS ||--o{ PARENT_BABYSITTER : "приема (babysitter_id)"
-    CHILDREN ||--o{ ACTIVITIES : "има записи"
-    USERS ||--o{ ACTIVITIES : "въвежда"
-    ACTIVITY_TYPES ||--o{ ACTIVITIES : "категоризира"
-    ACTIVITIES ||--o{ COMMENTS : "има коментари"
-    USERS ||--o{ COMMENTS : "пише"
-    USERS ||--o{ NOTIFICATIONS : "получава"
+    USERS ||--o{ CHILDREN : "has_children"
+    USERS ||--o{ PARENT_BABYSITTER : "invites"
+    USERS ||--o{ PARENT_BABYSITTER : "accepts"
+    CHILDREN ||--o{ ACTIVITIES : "has_activities"
+    USERS ||--o{ ACTIVITIES : "records"
+    ACTIVITY_TYPES ||--o{ ACTIVITIES : "categorizes"
+    ACTIVITIES ||--o{ COMMENTS : "has_comments"
+    USERS ||--o{ COMMENTS : "writes"
+    USERS ||--o{ NOTIFICATIONS : "receives"
 
     USERS {
         int id PK
         string full_name
         string address
         string phone
-        enum role
+        string role
         string username
         string email
         string password_hash
@@ -48,7 +48,7 @@ erDiagram
         int id PK
         int parent_id FK
         int babysitter_id FK
-        enum status
+        string status
     }
     ACTIVITY_TYPES {
         int id PK
@@ -75,10 +75,9 @@ erDiagram
         int user_id FK
         string message
         string link
-        tinyint is_read
+        int is_read
     }
 ```
-
 ### 3. Поставени и решени задачи
 * Разделяне на потребителите на две роли („Родител“ и „Детегледач“) с отделни табла и права.
 * Динамично зареждане на видовете активности от базата данни (`activity_types`).
